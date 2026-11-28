@@ -29,6 +29,7 @@ claude-usage-bar
 cleanshot
 codex
 commit-author-refresher
+coreutils
 ctop
 DaVinci Resolve
 Developer
@@ -116,6 +117,7 @@ pkarpovich/apps/foster
 poppler
 qemu
 qflipper
+quilt
 ralphex-macos-runner
 raspberry-pi-imager
 restic

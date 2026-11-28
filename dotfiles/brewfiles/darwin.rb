@@ -109,6 +109,10 @@ brew("xcodegen")
 brew("cameroncooke/axe/axe", trusted: true)
 brew("umputun/apps/spot", trusted: true)
 
+# the Helium browser build scripts call greadlink and manage their patches with quilt
+brew("coreutils")
+brew("quilt")
+
 ### data: files to look into, and databases to query
 
 brew("tabiew")
