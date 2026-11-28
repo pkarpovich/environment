@@ -1,3 +1,3 @@
-# MacBook Air only; loaded by ../Brewfile
+# MacBook Air only; loaded by darwin.rb
 
 cask("tinymediamanager")

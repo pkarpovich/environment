@@ -1,83 +1,52 @@
-dorag-mcp.localhost {
-    reverse_proxy localhost:8001
-}
+# every *.localhost name is one site. Its port comes from two tables of
+# "<domain> <port>" lines: caddy/routes/*.map in the repo, written by hand, and the
+# table foster's hook writes from the running sessions. run_onchange_after_51 links
+# both next to this file, since import paths resolve from /opt/homebrew/etc, not
+# from the repo. The per-machine snippet caddy-site.caddy decides what happens to
+# a name no table knows
+import caddy-site.caddy
 
-spider-web.localhost {
-    reverse_proxy localhost:50700
-}
-
-ask-agent.localhost {
-    reverse_proxy localhost:5173
-}
-
-th-telegram-mcp.localhost {
-    reverse_proxy localhost:50001
-}
-
-continuum.localhost {
-    reverse_proxy localhost:50002
-}
-
-continuum-api.localhost {
-    reverse_proxy localhost:50003
-}
-
-dc-query-api.localhost {
-    reverse_proxy localhost:50100
-}
-
-ask-agent-api.localhost {
-    reverse_proxy localhost:50101
-}
-
-retribution.localhost {
-    reverse_proxy localhost:50200
-}
-
-content-oracle.localhost {
-    reverse_proxy localhost:50201
-}
-
-nikki.localhost {
-    reverse_proxy localhost:50300
-}
-
-sahara.localhost {
-    reverse_proxy localhost:50310
-}
-
-sahara-api.localhost {
-    reverse_proxy localhost:50311
-}
-
-sahara-llm-proxy.localhost {
-    reverse_proxy localhost:50312
-}
-
-agent-sdk-runtime.localhost {
-    reverse_proxy localhost:50320
-}
-
-agent-sdk-runtime-llm-proxy.localhost {
-    reverse_proxy localhost:50321
-}
-
-pkarpovich-dev.localhost {
-    reverse_proxy localhost:50400
-}
-
-corne.localhost {
-    reverse_proxy localhost:50500
-}
-
-ralphex-farm.localhost {
-    reverse_proxy localhost:50600 {
+# flush_interval -1 streams SSE and long polls as they are written; X-Served-By
+# names the machine that answered
+(upstream) {
+    reverse_proxy localhost:{args[0]} {
         flush_interval -1
+        header_down X-Served-By {system.hostname}
     }
 }
 
-corne-keytap.localhost {
-    reverse_proxy localhost:50501 {
-        flush_interval -1
+# a name with path prefixes splits one origin between processes the way a
+# production edge proxy does: foster's hook writes "~^<host>(<prefix>|...)(/.*)?$ <port>"
+# lines into foster-routes/*.paths, and a path match wins over the host's own port
+(proxy) {
+    map {host}{path} {path_port} {
+        import foster-routes/*.paths
+        default ""
     }
+    map {host} {upstream_port} {
+        import caddy-routes/*.map
+        import foster-routes/*.map
+        default ""
+    }
+    @path expression `{path_port} != ""`
+    handle @path {
+        import upstream {path_port}
+    }
+    @known expression `{upstream_port} != ""`
+    handle @known {
+        import upstream {upstream_port}
+    }
+    handle {
+        import unknown
+    }
+    import errors
+}
+
+# a browser rejects a certificate for *.*.localhost, so every name gets its own
+# from the local CA on its first request
+*.localhost, *.*.localhost {
+    tls internal {
+        on_demand
+    }
+    import proxy
 }

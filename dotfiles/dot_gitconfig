@@ -1,0 +1,31 @@
+[user]
+    name = Pavel Karpovich
+    email = pavel.karpovich@outlook.com
+
+[filter "lfs"]
+    clean = git-lfs clean -- %f
+    smudge = git-lfs smudge -- %f
+    process = git-lfs filter-process
+    required = true
+
+[pull]
+    rebase = false
+
+[core]
+    excludesfile = ~/.gitignore_global
+
+[alias]
+    s = status --short --branch
+    ls = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(blue)<%an>%Creset' --abbrev-commit
+    l  = "!git pull origin $(git current-branch) --rebase"
+    h  = "!git push origin $(git current-branch)"
+    lh = "!git l && git h"
+    current-branch = "!git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \\(.*\\)/\\1/'"
+    fame = shortlog -sn --all --no-merges
+
+[pager]
+    difftool = true
+
+[include]
+    path = ~/.gitconfig.darwin
+    path = ~/.gitconfig.local

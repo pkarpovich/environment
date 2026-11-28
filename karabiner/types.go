@@ -12,7 +12,12 @@ type global struct {
 type profile struct {
 	Name                 string               `json:"name"`
 	Selected             bool                 `json:"selected"`
+	VirtualHIDKeyboard   virtualHIDKeyboard   `json:"virtual_hid_keyboard"`
 	ComplexModifications complexModifications `json:"complex_modifications"`
+}
+
+type virtualHIDKeyboard struct {
+	KeyboardTypeV2 string `json:"keyboard_type_v2"`
 }
 
 type complexModifications struct {
@@ -54,6 +59,7 @@ type to struct {
 	KeyCode           string       `json:"key_code,omitempty"`
 	Repeat            *bool        `json:"repeat,omitempty"`
 	Modifiers         []string     `json:"modifiers,omitempty"`
+	Lazy              bool         `json:"lazy,omitempty"`
 	ShellCommand      string       `json:"shell_command,omitempty"`
 	SetVariable       *setVariable `json:"set_variable,omitempty"`
 	SelectInputSource *inputSource `json:"select_input_source,omitempty"`

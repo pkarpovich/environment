@@ -1,20 +1,26 @@
-# MacBook Pro only; loaded by ../Brewfile
+# MacBook Pro only; loaded by darwin.rb
 
 cask("audacity")
-cask("bettermouse")
 cask("elgato-capture-device-utility")
 cask("elgato-control-center")
 cask("elgato-stream-deck")
 cask("firefox")
 cask("iina")
 cask("obs")
-cask("parallels")
-cask("pritunl")
 cask("qflipper")
 cask("raspberry-pi-imager")
 cask("rode-central")
 cask("sublime-text")
-cask("visual-studio-code")
+
+# the Windows VM; qemu brings qemu-img for its disk
+cask("utm")
+brew("qemu")
+# file share for the VM: the macOS SMB server breaks on large directory listings
+brew("samba")
+
+# software KVM over a Pi Zero and the Elgato capture card above; the cask also
+# links the `kvmzero` CLI
+cask("pkarpovich/apps/kvmzero", trusted: true)
 
 # tuclaw-client carries a .swiftlint.yml
 brew("swiftlint")

@@ -21,6 +21,9 @@ set -gx GITEA_PROJECTS "~/Projects/repo1:~/Projects/repo2:~/Work/important-proje
 set -gx OPENAI_API_KEY your_openai_api_key_here
 set -gx GOOGLE_SHEETS_FILE_ID your_sheets_file_id_here
 set -gx GOOGLE_CREDENTIALS_PATH /path/to/google-credentials.json
+
+# Base address of the streamcast service for the stream function
+set -gx STREAMCAST_URL https://streamcast.example.com
 ```
 
 ## Functions & Scripts
@@ -90,88 +93,7 @@ stable-to-master feature/auth/stable feature/auth/master stable master
 
 ---
 
-### 4. cc-vendor
-
-**Function:** `cc-vendor`
-**Script:** `cc_vendor.py`
-
-Vendors Claude Code plugins from the personal profile (`~/.claude`) into the
-work profile (`~/.claude-work`) via symlinks.
-
-#### Why this exists
-
-The work profile (`ccw` alias = `CLAUDE_CONFIG_DIR=~/.claude-work claude`)
-restricts `/plugin install` to a remote allowlist. Plugins you already trust
-in the personal profile (`cc`) cannot be installed in `ccw` until they make it
-onto that list. `cc-vendor` works around this by exposing the cached files
-from `~/.claude/plugins/cache/...` to the work profile directly, with no
-network access and no second install.
-
-#### Usage
-```fish
-# Show current manifest + state (default subcommand)
-cc-vendor
-cc-vendor status
-
-# Interactively edit which plugins to vendor (fzf multi-select)
-cc-vendor pick
-
-# Materialize the manifest: create symlinks + write settings.local.json
-cc-vendor apply
-
-# Remove everything created by this tool
-cc-vendor clean
-```
-
-Run `cc-vendor apply` after any of these:
-- editing the manifest (manually or via `pick`)
-- `claude plugin update` (cache path includes the version, so old symlinks go
-  stale on bump). `cc-vendor status` shows `BROKEN: N` when this happens.
-
-#### Manifest
-
-Lives at `~/.claude-work/cc-vendor.txt` (managed via dotbot from
-`dotfiles/claude/cc-vendor.txt`, so it travels with the repo).
-
-Two line formats:
-```
-umputun-cc-thingz/brainstorm                              # vendor whole plugin
-axiom-marketplace/axiom:axiom-build,axiom-concurrency     # vendor specific skills only
-```
-
-Use the second form for "mega-plugins" like axiom where you want only a
-subset of its 20+ skills.
-
-#### What gets vendored
-
-For each plugin in the manifest:
-- **skills** -> symlinks in `~/.claude-work/skills/<skill>` pointing at the
-  cache. Source location is read from the plugin's `.claude-plugin/plugin.json`
-  (`"skills"` field) if present, otherwise falls back to `./skills/` by
-  convention. This handles revdiff/ralphex which put skills in
-  non-standard paths.
-- **agents** -> symlinks in `~/.claude-work/agents/<name>.md` (same path
-  resolution).
-- **commands** -> symlinks in `~/.claude-work/commands/<name>.md`.
-- **hooks** -> merged from each plugin's `hooks/hooks.json` into
-  `~/.claude-work/settings.local.json`, with `${CLAUDE_PLUGIN_ROOT}` and
-  `${CLAUDE_PLUGIN_DATA}` expanded to absolute paths. The data dir is
-  emulated under `~/.claude-work/.vendored-data/<plugin>/`.
-
-NOT vendored: `bin/`, scripts referenced from skill bodies via
-`${CLAUDE_PLUGIN_ROOT}`. These still resolve correctly because the symlinks
-point INTO the cache, so any relative paths inside SKILL.md still work.
-
-#### State and safety
-
-`~/.claude-work/.vendored-state.json` tracks every symlink and the SHA-256 of
-the generated `settings.local.json`. `apply` refuses to clobber a
-`settings.local.json` that was modified outside the tool. `clean` removes
-only what `apply` created, leaving anything you hand-edited intact.
-
----
-
-### 5. claude-usage-push
+### 4. claude-usage-push
 
 **Script:** `claude_usage_push.py` (scheduled via turtle-harbor, no fish function)
 
@@ -196,3 +118,86 @@ RateLimitEvent gauges.
 - freshness = app polling interval (Settings, default 30m) + up to 10m cron lag
 - if the menu bar app is logged out or not running, the script silently ships
   nothing - the Grafana series just goes stale until the app is back
+
+---
+
+### 5. oauth-token and stream
+
+**Functions:** `oauth-token`, `stream` (macOS only)
+**Script:** `oauth_token.py`
+
+`oauth-token` signs in to a service once with the OAuth 2.0 device authorization grant (RFC 8628), keeps the sign in in the macOS Keychain and prints an access token for other tools. It needs Python 3.11 or later and uses the standard library only.
+
+In fish, the `oauth-token` function runs `scripts/oauth_token.py` with `python3`. It passes every argument, the stdout and the exit status through unchanged. Another shell runs the script by its path: `python3 ~/Projects/environment/scripts/oauth_token.py token media`.
+
+#### Usage
+```fish
+oauth-token login media            # sign in in the browser
+oauth-token token media            # print the access token
+oauth-token token --header media   # print "Authorization: Bearer <token>"
+oauth-token logout media           # remove the stored sign in
+
+oauth-token token --header media | curl -sfN -H @- https://media.example.com/feed
+```
+
+`curl -H @-` reads the header from stdin, so the token is in no process argument. `token` writes the token or the header line to stdout and nothing else. Messages go to stderr and never contain a token, a refresh token or a device code.
+
+#### Configuration
+
+`~/.config/oauth-token/config.toml`, not in this repository:
+
+```toml
+issuer = "https://auth.example.com"
+client_id = "cli"
+
+[services.media]
+resource = "https://media.example.com"
+scope = "media:watch"
+```
+
+`issuer` must be an `https` address. The command reads `device_authorization_endpoint` and `token_endpoint` from `<issuer>/.well-known/openid-configuration`. It refuses a document whose `issuer` differs from the configured one and an endpoint that is not `https`. Requests time out after 10 s and never follow a redirect. A service name may use letters, digits, `_` and `-`.
+
+A server with a certificate from a private certificate authority needs `SSL_CERT_FILE` set to a PEM file that holds that authority (for example in `~/.config/fish/local.fish`), because Python does not read the macOS Keychain trust store.
+
+One sign in is one service. `login` asks for the service's `scope` plus `offline_access` and sends the service's `resource`. A refresh sends only `client_id` and the refresh token, with no `resource` and no `scope`.
+
+#### Exit statuses
+
+| Status | Meaning |
+|---|---|
+| 0 | ok |
+| 1 | error: configuration, a refused discovery document, a denied or expired sign in, a server answer with no refresh token, the Keychain |
+| 2 | wrong arguments |
+| 3 | sign in needed: no stored sign in, a stored sign in for another issuer, client, resource or scope, or the server rejected the refresh token (`invalid_grant`, the stored sign in is removed) |
+| 4 | temporary failure: network, timeout, `5xx` or any other failed refresh. The stored sign in stays. |
+
+#### What the authorization server needs
+
+- A public client (no secret) with the grant types `urn:ietf:params:oauth:grant-type:device_code` and `refresh_token`.
+- The `offline_access` scope on that client. Without it the server sends no refresh token and `login` fails.
+- The service's scope, and the `resource` parameter (RFC 8707) with the service's address as an allowed audience.
+- `device_authorization_endpoint` in the discovery document.
+
+#### How the sign in is kept
+
+- One Keychain generic password per service: service `oauth-token`, account `<service>`. The command writes it with `security -i`, which reads the command from stdin, and passes the value as hex (`-X`). So the value is in no process argument. `security -i` reads lines of at most 4096 bytes and cuts a longer one, so a bigger sign in is refused and not stored. `security add-generic-password -w` with no value also reads stdin, but it cuts the value at 128 bytes.
+- The stored access token is reused until 60 s before it expires. Then one refresh gets a new one.
+- Every refresh returns a new refresh token, and a second use of an old one revokes the whole sign in. So `token` holds an exclusive `flock` on `~/.local/state/oauth-token/<service>.lock` from the read of the stored sign in until the new tokens are stored. `login` and `logout` take the same lock.
+
+#### Tests
+
+The tests use a fake authorization server, no network and no Keychain:
+
+```sh
+mise run test_oauth_token
+# or: cd scripts && python3 -m unittest -v test_oauth_token
+```
+
+#### stream
+
+`stream <channel>` plays a Twitch channel. `stream <platform> <channel>` names the platform. The base address comes from `STREAMCAST_URL` in `~/.config/fish/local.fish` (see Prerequisites). The function gets the header from `oauth-token token --header streamcast`, so the configuration needs a `[services.streamcast]` table. It sends the header to `curl -fsSN -H @-` on stdin and plays the answer with `mpv -`. When the request fails, curl names the HTTP status and the function returns curl's status. Platform and channel may use letters, digits, `_` and `-`.
+
+```fish
+stream somechannel
+stream kick somechannel
+```

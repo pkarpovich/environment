@@ -6,6 +6,9 @@
     {
       "name": "Default",
       "selected": true,
+      "virtual_hid_keyboard": {
+        "keyboard_type_v2": "ansi"
+      },
       "complex_modifications": {
         "rules": [
           {
@@ -169,7 +172,8 @@
                       "left_command",
                       "left_option",
                       "left_control"
-                    ]
+                    ],
+                    "lazy": true
                   }
                 ],
                 "to_if_alone": [

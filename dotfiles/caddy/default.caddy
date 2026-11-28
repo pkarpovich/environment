@@ -1,0 +1,6 @@
+(unknown) {
+    respond "no route for {host}" 404
+}
+
+(errors) {
+}
