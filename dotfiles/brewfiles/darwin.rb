@@ -14,6 +14,8 @@ brew("mise")
 ### the coreutils the shell actually reaches for
 
 brew("bat")
+brew("mdcat")
+brew("epubcheck")
 brew("fd")
 brew("ripgrep")
 brew("fzf")

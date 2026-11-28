@@ -45,6 +45,7 @@ elgato-capture-device-utility
 elgato-control-center
 elgato-stream-deck
 Endel
+epubcheck
 eventkit-bridge
 eza
 fd
@@ -87,6 +88,7 @@ libpq
 little-snitch
 lnav
 mas
+mdcat
 microsoft-teams
 mimi
 mise

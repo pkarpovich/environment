@@ -15,6 +15,7 @@ brew("mise")
 
 brew("jq")
 brew("sk")
+brew("mdcat")
 
 ### git, review, and the coding agents
 
