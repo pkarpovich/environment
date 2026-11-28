@@ -26,6 +26,7 @@ zellij
 .agents
 .claude
 .config/fish/functions/skills-restore.fish
+.config/revmux
 {{ end }}
 
 {{ if $wsl }}
@@ -46,6 +47,8 @@ zellij
 .claude/skills/ferry
 .claude/plugins/data/brainstorm-inline
 .claude/plugins/data/planning-inline
+.config/revmux/config
+.config/revmux/prompts/profiles/fable.md
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
@@ -57,7 +60,6 @@ Library
 .config/agterm
 .config/karabiner
 .config/revdiff
-.config/revmux
 .config/tmux
 .config/tmux-palette
 .config/wezterm

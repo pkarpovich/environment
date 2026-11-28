@@ -118,6 +118,16 @@
       "skillFolderHash": "e328647f773572c449699be03e719e95ab151a6f",
       "installedAt": "2026-11-02T16:23:14.500Z",
       "updatedAt": "2026-11-02T16:23:14.500Z"
+    },
+    "revmux": {
+      "source": "umputun/revmux",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/umputun/revmux.git",
+      "commit": "c6bb45c92be2f350b01e049425734aa56a0dbe47",
+      "skillPath": ".claude-plugin/skills/revmux/SKILL.md",
+      "skillFolderHash": "6d779e72b00e423ceed2b0e7f82a03ea7e7b7f23",
+      "installedAt": "2026-11-24T11:52:17.475Z",
+      "updatedAt": "2026-11-24T11:52:17.475Z"
     }
   },
   "dismissed": {}

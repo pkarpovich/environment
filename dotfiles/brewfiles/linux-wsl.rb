@@ -20,6 +20,7 @@ brew("mdcat")
 ### git, review, and the coding agents
 
 brew("umputun/apps/revdiff", trusted: true)
+cask("umputun/apps/revmux", trusted: true)
 brew("umputun/apps/ralphex", trusted: true)
 brew("pkarpovich/apps/foster", trusted: true)
 brew("pkarpovich/apps/ferry", trusted: true)
