@@ -24,6 +24,12 @@ sortOrders = []
         kind = 'none'
 
     [[catalogs.globalScopes]]
+    catalogIdentifier = 'onepassword'
+
+        [catalogs.globalScopes.scope]
+        kind = 'none'
+
+    [[catalogs.globalScopes]]
     catalogIdentifier = 'tuna.effects'
 
         [catalogs.globalScopes.scope]
@@ -1454,31 +1460,30 @@ label = 'Yashiki'
                         type = 'savedCommand'
 
 [[comboMode.bindings]]
-iconPath = '/Applications/FineTune.app'
-key = 'l'
+iconPath = '/Applications/1Password.app'
+key = 'q'
 
     [comboMode.bindings.destination]
     type = 'command'
 
         [comboMode.bindings.destination.command]
-        actionIdentifier = 'tuna.common-actions/activate'
+        actionIdentifier = 'tuna.common-actions/browse'
         behavior = 'run'
         presentation = 'automatic'
-        subjectIdentifiers = [ 'path:/Applications/FineTune.app' ]
+        subjectIdentifiers = [ 'onepassword/onepassword.root' ]
         type = 'savedCommand'
 
 [[comboMode.bindings]]
-iconPath = '/Applications/1Password.app'
 key = 'p'
 
     [comboMode.bindings.destination]
     type = 'command'
 
         [comboMode.bindings.destination.command]
-        actionIdentifier = 'tuna.common-actions/run'
+        actionIdentifier = 'tuna.common-actions/run-text-as-shell-command'
         behavior = 'run'
         presentation = 'automatic'
-        subjectIdentifiers = [ 'tuna.scripts//Users/pavel.karpovich/Projects/environment/dotfiles/tuna-scripts/op-qa.sh' ]
+        subjectIdentifiers = [ 'text:/Applications/1Password.app/Contents/MacOS/1Password --quick-access' ]
         type = 'savedCommand'
 
 [hotkeys]
