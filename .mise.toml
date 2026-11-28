@@ -10,7 +10,7 @@ dir = "dotfiles"
 description = "Setup keyboard via karabiner"
 run = """
 go run .
-launchctl kickstart -k gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server
+launchctl kickstart -k gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server-v3
 """
 dir = "karabiner"
 

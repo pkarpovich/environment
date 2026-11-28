@@ -6,5 +6,5 @@
 set -eu
 cd {{ joinPath .chezmoi.workingTree "karabiner" | quote }}
 mise exec -- go run .
-launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server"
+launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server-v3"
 {{ end -}}
