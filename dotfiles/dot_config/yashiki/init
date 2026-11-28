@@ -145,6 +145,8 @@ yashiki rule-add --app-id dev.pkarpovich.kvmzero tags (dltag 6)
 yashiki rule-add --app-id dev.pkarpovich.kvmzero output "$DELL_LANDSCAPE"
 yashiki rule-add --app-id com.spotify.client tags (dptag 8)
 yashiki rule-add --app-id com.spotify.client output "$DELL_PORTRAIT"
+yashiki rule-add --app-id fm.overcast.overcast tags (dptag 8)
+yashiki rule-add --app-id fm.overcast.overcast output "$DELL_PORTRAIT"
 yashiki rule-add --app-id com.anthropic.claudefordesktop tags (dptag 6)
 yashiki rule-add --app-id com.anthropic.claudefordesktop output "$DELL_PORTRAIT"
 yashiki rule-add --app-id com.apple.dt.Devices tags (dltag 7)
