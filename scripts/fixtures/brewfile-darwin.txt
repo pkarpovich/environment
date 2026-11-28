@@ -63,6 +63,7 @@ fzf
 GameTrack
 GarageBand
 gh
+gidora
 git
 glances
 golangci-lint
