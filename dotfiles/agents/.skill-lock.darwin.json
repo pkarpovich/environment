@@ -6,9 +6,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cloudflare/skills.git",
       "skillPath": "skills/cloudflare/SKILL.md",
-      "skillFolderHash": "3eb560a41f50d50415cac69334742f70384246cd",
+      "skillFolderHash": "600913aa4edcffe1cc389b8757b586979a13bc47",
       "installedAt": "2026-08-02T23:09:50.397Z",
-      "updatedAt": "2026-11-02T12:12:39.224Z"
+      "updatedAt": "2026-11-07T20:36:53.165Z"
     },
     "wrangler": {
       "source": "cloudflare/skills",
@@ -24,9 +24,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
       "skillPath": "skills/agent-browser/SKILL.md",
-      "skillFolderHash": "29ba9c12789b1c54ab76ad40e2472e646d141b85",
+      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
       "installedAt": "2026-09-05T21:01:47.163Z",
-      "updatedAt": "2026-11-06T12:10:18.999Z"
+      "updatedAt": "2026-11-16T13:49:17.797Z",
+      "commit": "53384771fbafc261ba67608ac806dd5aa70b84f0"
     },
     "swift-testing-expert": {
       "source": "AvdLee/Swift-Testing-Agent-Skill",
@@ -62,18 +63,19 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/umputun/agterm.git",
       "skillPath": "plugins/agterm/skills/agterm/SKILL.md",
-      "skillFolderHash": "af01ac09653d073ab76959ea14302f0f84d6016f",
+      "skillFolderHash": "92ff167fb3d56c8fb6835112befb17a3b9fd151d",
       "installedAt": "2026-09-29T13:56:34.644Z",
-      "updatedAt": "2026-11-06T12:10:19.607Z"
+      "updatedAt": "2026-11-21T20:07:26.664Z",
+      "commit": "3ee29c3cc2caa2811b85f3ddd3bf978edcd9ea63"
     },
     "langfuse": {
       "source": "langfuse/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/langfuse/skills.git",
       "skillPath": "skills/langfuse/SKILL.md",
-      "skillFolderHash": "e328647f773572c449699be03e719e95ab151a6f",
+      "skillFolderHash": "42996c667c57b5762367c9e41c033e6039549765",
       "installedAt": "2026-10-09T14:11:16.927Z",
-      "updatedAt": "2026-10-19T08:41:44.628Z"
+      "updatedAt": "2026-11-07T20:36:53.351Z"
     },
     "zed-config": {
       "source": "wcygan/dotfiles",
@@ -89,9 +91,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pkarpovich/foster.git",
       "skillPath": "plugins/foster/skills/foster/SKILL.md",
-      "skillFolderHash": "273e1e92c9160eaa9665a2810276695cc88d3f40",
+      "skillFolderHash": "728f91bc8dcd2ab59451e3f1d25bcffea840f181",
       "installedAt": "2026-10-26T15:16:07.858Z",
-      "updatedAt": "2026-11-02T12:12:44.989Z"
+      "updatedAt": "2026-11-16T13:49:17.964Z",
+      "commit": "039d3558728a21a041d9a9c9d3f6c50acd7849f1"
     },
     "postgres": {
       "source": "timescale/pg-aiguide",
@@ -165,18 +168,20 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/umputun/revmux.git",
       "skillPath": ".claude-plugin/skills/revmux/SKILL.md",
-      "skillFolderHash": "c73ad8b986336edf9fdc5f57f8bebcd708391599",
+      "skillFolderHash": "693ba994a120cd1870864e3bee42d796ad9afac2",
       "installedAt": "2026-10-26T22:57:04.760Z",
-      "updatedAt": "2026-10-26T22:57:04.760Z"
+      "updatedAt": "2026-11-21T20:07:26.809Z",
+      "commit": "28dc09502fe2624b1d6590bac6420122b1a9c6d2"
     },
     "revdiff": {
       "source": "umputun/revdiff",
       "sourceType": "github",
       "sourceUrl": "https://github.com/umputun/revdiff.git",
       "skillPath": ".claude-plugin/skills/revdiff/SKILL.md",
-      "skillFolderHash": "72f73a3a3c29d1252afb566b7ed73537ada8f004",
+      "skillFolderHash": "28156e8a09a13797cbb4470f5f59fe9fc56b289c",
       "installedAt": "2026-10-26T22:57:55.526Z",
-      "updatedAt": "2026-11-06T12:10:19.764Z"
+      "updatedAt": "2026-11-21T20:07:26.930Z",
+      "commit": "1e7a9af4338806be0056cad7650abb2b91659b3e"
     },
     "claude-md-improver": {
       "source": "anthropics/claude-plugins-official",
@@ -195,6 +200,27 @@
       "skillFolderHash": "32516fdca693c3f2dcfbe29738072060b34b3ad9",
       "installedAt": "2026-10-30T12:32:25.994Z",
       "updatedAt": "2026-10-30T12:32:25.994Z"
+    },
+    "gidoractl": {
+      "source": "pkarpovich/gidora",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/pkarpovich/gidora.git",
+      "ref": "gidora",
+      "skillPath": "plugins/gidoractl/skills/gidoractl/SKILL.md",
+      "skillFolderHash": "4434dc6dc353ad467328141519e4b6d1bec79f20",
+      "installedAt": "2026-11-16T00:47:20.235Z",
+      "updatedAt": "2026-11-16T00:47:20.235Z"
+    },
+    "grilling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "skillFolderHash": "f551b6e0d219fdda0b6abf277f8f915b3127d1e9",
+      "pluginName": "mattpocock-skills",
+      "installedAt": "2026-11-18T22:49:33.598Z",
+      "updatedAt": "2026-11-18T22:49:33.598Z"
     }
   },
   "dismissed": {}
