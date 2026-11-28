@@ -346,7 +346,41 @@ label = 'Messaging'
                 actionIdentifier = 'tuna.common-actions/run'
                 behavior = 'run'
                 presentation = 'automatic'
-                subjectIdentifiers = [ 'tuna.scripts//Users/pavel.karpovich/Projects/environment/dotfiles/tuna-scripts/join-next-meeting.sh' ]
+                subjectIdentifiers = [
+                    'tuna.scripts//Users/pavel.karpovich/Projects/environment/dotfiles/tuna-scripts/join-next-meeting.sh'
+                ]
+                type = 'savedCommand'
+
+        [[comboMode.bindings.destination.bindings]]
+        iconPath = '/Applications/Tuclaw Preview.app'
+        key = 'a'
+        label = 'tuclaw'
+
+            [comboMode.bindings.destination.bindings.destination]
+            type = 'command'
+
+                [comboMode.bindings.destination.bindings.destination.command]
+                actionIdentifier = 'tuna.common-actions/run-text-as-shell-command'
+                behavior = 'run'
+                presentation = 'automatic'
+                subjectIdentifiers = [ 'text:yashiki exec-or-focus --app-name "Tuclaw Preview" "open -b dev.pkarpovich.tuclaw.preview"' ]
+                type = 'savedCommand'
+
+        [[comboMode.bindings.destination.bindings]]
+        iconPath = 'video.badge.plus'
+        key = 'g'
+        label = 'new google meet'
+
+            [comboMode.bindings.destination.bindings.destination]
+            type = 'command'
+
+                [comboMode.bindings.destination.bindings.destination.command]
+                actionIdentifier = 'tuna.common-actions/run'
+                behavior = 'run'
+                presentation = 'automatic'
+                subjectIdentifiers = [
+                    'tuna.scripts//Users/pavel.karpovich/Projects/environment/dotfiles/tuna-scripts/new-google-meet.sh'
+                ]
                 type = 'savedCommand'
 
 [[comboMode.bindings]]
