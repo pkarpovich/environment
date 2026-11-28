@@ -18,12 +18,15 @@
     {
       "host": "192.168.198.3",
       "username": "pi",
+      "args": [],
       "projects": [
         {
-          "paths": ["~/home-environment"],
-        },
-      ],
-    },
+          "paths": [
+            "~/home-environment"
+          ]
+        }
+      ]
+    }
   ],
   "agent": {
     "enabled": false,
