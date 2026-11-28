@@ -44,6 +44,18 @@
     }
   },
   {
+    "bindings": {
+      "cmd--": [
+        "action::Sequence",
+        [
+          "project_panel::ToggleFocus",
+          "project_panel::CollapseAllEntries",
+          "menu::SelectFirst"
+        ]
+      ]
+    }
+  },
+  {
     "context": "Workspace",
     "bindings": {
       "cmd--": [
