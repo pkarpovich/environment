@@ -49,7 +49,8 @@ end
 for row in ($AGTERMCTL tree --json | $JQ -r '
     [.result.tree.workspaces[].sessions[]] | .[]
     | ((.foreground // [])[0] // "" | test("(^|/)claude$")) as $cc
-    | "\(.id)\t\($cc)\t\(.status // "idle")\t\(.foregroundShell // "")\t\([.surfaces[]? | .paneID] | join(" "))"')
+    | .statusPane as $sp
+    | "\(.id)\t\($cc)\t\(.status // "idle")\t\(.foregroundShell // "")\t\([.surfaces[]? | .paneID] | join(" "))\t\([.surfaces[]? | select(.kind == $sp) | .paneID][0] // "")"')
 
     set -l f (string split \t -- $row)
     set -l id $f[1]
@@ -57,13 +58,16 @@ for row in ($AGTERMCTL tree --json | $JQ -r '
     set -l agent_status $f[3]
     set -l shell $f[4]
     set -l panes (string split ' ' -- $f[5])
+    set -l status_pane $f[6]
+    set -l restarted false
 
     if test -n "$only"
         string match -qi "$only*" -- $id; or continue
     else
         # a batch leaves a mid-task agent alone: killing it would drop the tool call
-        # in flight. A session named explicitly is the user's own call
-        test $agent_status != active; or continue
+        # in flight, and a blocked one would lose the permission prompt it waits on.
+        # A session named explicitly is the user's own call
+        contains -- $agent_status active blocked; and continue
     end
 
     set -l conv ""
@@ -103,10 +107,18 @@ for row in ($AGTERMCTL tree --json | $JQ -r '
         end
         if $AGTERMCTL session restart $args >/dev/null 2>&1
             set done (math $done + 1)
+            set restarted true
         else
             $AGTERMCTL notify "update-cc: restarting $id ($pane) failed" --title update-cc
             set skipped (math $skipped + 1)
         end
+    end
+
+    # a restart clears the pane's status, and with it the mark of a result not yet read
+    if test $restarted = true; and test $agent_status = completed
+        set -l at
+        test -n "$status_pane"; and set at --pane-id $status_pane
+        $AGTERMCTL session status completed --auto-reset --target $id $at >/dev/null 2>&1
     end
 end
 
