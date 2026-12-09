@@ -394,13 +394,36 @@
       }
     ]
 {{- else }}
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' idle",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "permission_prompt",
         "hooks": [
           {
             "type": "command",
-            "command": "agtermctl session status blocked"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' blocked",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' blocked",
+            "timeout": 5
           }
         ]
       }
@@ -410,17 +433,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "agtermctl session status active --blink"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' active --blink",
+            "timeout": 5
           }
         ]
       }
     ],
-    "SessionEnd": [
+    "PreToolUse": [
       {
+        "matcher": "AskUserQuestion",
         "hooks": [
           {
             "type": "command",
-            "command": "agtermctl session status idle"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-question.sh'",
+            "timeout": 3600
           }
         ]
       }
@@ -441,7 +467,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "agtermctl session status completed"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' completed --auto-reset",
+            "timeout": 5
           }
         ]
       }
@@ -451,7 +478,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "agtermctl session status active --blink"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' active --blink",
+            "timeout": 5
           }
         ]
       }
