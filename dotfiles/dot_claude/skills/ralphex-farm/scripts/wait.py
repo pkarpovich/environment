@@ -192,8 +192,8 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     wait.add_argument("branch", nargs="?")
     wait.add_argument("--after", type=int, help="the value cursor printed before the task was queued")
     wait.add_argument("--run-id", help="follow this run and skip discovery")
-    wait.add_argument("--claim-timeout", type=duration, default="15m")
-    wait.add_argument("--deadline", type=duration, default="4h")
+    wait.add_argument("--claim-timeout", type=duration, default="6h")
+    wait.add_argument("--deadline", type=duration, default="12h")
     args = parser.parse_args(argv)
     if args.command == "wait":
         if args.run_id is None and (args.repo is None or args.branch is None or args.after is None):
