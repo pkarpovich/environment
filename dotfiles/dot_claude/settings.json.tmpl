@@ -38,6 +38,17 @@
   "model": "{{ if $darwin }}opus{{ else }}claude-fable-5-2[1m]{{ end }}",
   "hooks": {
 {{- if $darwin }}
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' idle",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "",
@@ -73,7 +84,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' blocked"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' blocked",
+            "timeout": 5
           }
         ]
       }
@@ -97,6 +109,15 @@
             "async": false
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' blocked",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -104,7 +125,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' active --blink"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' active --blink",
+            "timeout": 5
           }
         ]
       },
@@ -157,6 +179,16 @@
             "type": "command",
             "command": "'/opt/homebrew/bin/moshi-hook' claude-hook",
             "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-question.sh'",
+            "timeout": 3600
           }
         ]
       }
@@ -228,6 +260,17 @@
             "async": true
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mailbox-chat.py claude-hook",
+            "asyncRewake": true,
+            "rewakeSummary": "chat received",
+            "timeout": 2000000
+          }
+        ]
       }
     ],
     "Stop": [
@@ -264,7 +307,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' completed --auto-reset"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' completed --auto-reset",
+            "timeout": 5
           }
         ]
       },
@@ -274,6 +318,17 @@
             "type": "command",
             "command": "'/opt/homebrew/bin/moshi-hook' claude-hook",
             "async": true
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mailbox-chat.py claude-hook",
+            "asyncRewake": true,
+            "rewakeSummary": "chat received",
+            "timeout": 2000000
           }
         ]
       }
@@ -312,7 +367,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' active --blink"
+            "command": "'{{ .chezmoi.homeDir }}/.config/agterm/agent-status/agterm-claude-status.sh' active --blink",
+            "timeout": 5
           }
         ]
       },
@@ -322,6 +378,17 @@
             "type": "command",
             "command": "'/opt/homebrew/bin/moshi-hook' claude-hook",
             "async": true
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mailbox-chat.py claude-hook",
+            "asyncRewake": true,
+            "rewakeSummary": "chat received",
+            "timeout": 2000000
           }
         ]
       }
