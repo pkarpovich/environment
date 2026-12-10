@@ -331,6 +331,15 @@
             "timeout": 2000000
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "j='{{ .chezmoi.homeDir }}/.local/state/agterm-dashboard/judge.py'; [ -x \"$j\" ] && \"$j\"; true",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
