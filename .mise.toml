@@ -29,9 +29,9 @@ description = "Run the oauth-token tests"
 run = "python3 -m unittest -v test_oauth_token"
 dir = "scripts"
 
-[tasks.test_farm_wait]
-description = "Run the ralphex-farm wait script tests"
-run = "python3 -m unittest -v test_wait"
+[tasks.test_farm]
+description = "Run the ralphex-farm script tests"
+run = "python3 -m unittest -v test_farm"
 dir = "dotfiles/dot_claude/skills/ralphex-farm/scripts"
 
 [tasks.setup_env]

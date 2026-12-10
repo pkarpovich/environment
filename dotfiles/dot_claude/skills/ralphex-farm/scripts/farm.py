@@ -1,4 +1,4 @@
-"""Wait for a ralphex-farm run to end and report its outcome."""
+"""Queue a plan on ralphex-farm and follow its run to the end."""
 
 import argparse
 import json
@@ -16,19 +16,18 @@ from typing import Callable
 
 EXIT_DONE = 0
 EXIT_ERROR = 1
-EXIT_NO_RUN = 2
+EXIT_CANCELED = 2
 EXIT_FARM = 3
 EXIT_STILL_RUNNING = 4
-EXIT_AMBIGUOUS = 5
+EXIT_CONFLICT = 5
 EXIT_USAGE = 64
 
 FARM_URL = os.environ.get("FARM_URL", "https://ralphex-farm.pkarpovich.space")
 OAUTH_TOKEN = Path.home() / "Projects/environment/scripts/oauth_token.py"
 OAUTH_SIGN_IN_NEEDED = 3
-LIST_LIMIT = 200
 LOG_TAIL_LINES = 30
 REQUEST_TIMEOUT = 30
-TERMINAL = ("done", "error")
+OUTCOMES = {"done": EXIT_DONE, "error": EXIT_ERROR, "canceled": EXIT_CANCELED}
 
 
 class FarmError(Exception):
@@ -57,9 +56,18 @@ def farm_header() -> str:
     return result.stdout.strip()
 
 
-def http_get(path: str) -> bytes:
+def farm_request(path: str, body: dict | None = None) -> urllib.request.Request:
     name, _, value = farm_header().partition(":")
-    request = urllib.request.Request(FARM_URL + "/external" + path, headers={name.strip(): value.strip()})
+    headers = {name.strip(): value.strip()}
+    data = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
+    return urllib.request.Request(FARM_URL + "/external" + path, data=data, headers=headers)
+
+
+def http_get(path: str) -> bytes:
+    request = farm_request(path)
     try:
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
             return response.read()
@@ -71,6 +79,20 @@ def http_get(path: str) -> bytes:
         raise TransientError(f"HTTP {err.code}") from None
     except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
         raise TransientError(str(getattr(err, "reason", err))) from None
+
+
+def http_post(path: str, body: dict) -> tuple[int, dict]:
+    """Answers 201, 400, 409 and 422 with their JSON body. Anything else means the farm cannot take the request."""
+    try:
+        with urllib.request.urlopen(farm_request(path, body), timeout=REQUEST_TIMEOUT) as response:
+            return response.status, json.loads(response.read())
+    except urllib.error.HTTPError as err:
+        if err.code in (400, 409, 422):
+            return err.code, json.loads(err.read() or b"{}")
+        detail = (err.read() or b"").decode("utf-8", "replace").strip()
+        raise FarmError(f"the farm refused the request: HTTP {err.code} {detail}".strip()) from None
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
+        raise FarmError(f"the farm is unreachable: {getattr(err, 'reason', err)}") from None
 
 
 @dataclass
@@ -98,26 +120,6 @@ class Waiter:
             self._failing_since = None
             return body
 
-    def runs(self, repo: str, branch: str) -> list[dict]:
-        query = urllib.parse.urlencode({"repo": repo, "branch": branch, "limit": LIST_LIMIT})
-        runs = json.loads(self._ask("/runs?" + query))
-        return [r for r in runs if r.get("repo_slug") == repo and r.get("branch") == branch]
-
-    def cursor(self, repo: str, branch: str) -> int:
-        return max((r["started_at"] for r in self.runs(repo, branch)), default=0)
-
-    def discover(self, repo: str, branch: str, after: int, claim_timeout: float) -> tuple[int, dict | list[dict]]:
-        started = self.now()
-        while True:
-            fresh = sorted((r for r in self.runs(repo, branch) if r["started_at"] > after), key=lambda r: r["started_at"])
-            if len(fresh) > 1:
-                return EXIT_AMBIGUOUS, fresh
-            if fresh:
-                return EXIT_DONE, fresh[0]
-            if self.now() - started >= claim_timeout:
-                return EXIT_NO_RUN, []
-            self.sleep(self.interval)
-
     def follow(self, run_id: str, deadline: float, started: float) -> tuple[int, dict]:
         quoted = urllib.parse.quote(run_id, safe="")
         missing_since = None
@@ -136,8 +138,8 @@ class Waiter:
             if state != seen:
                 self.out(f"run {run_id}: status {state[0]}, phase {state[1] or '-'}, runner {state[2] or '-'}")
                 seen = state
-            if run.get("status") in TERMINAL:
-                return (EXIT_DONE if run["status"] == "done" else EXIT_ERROR), run
+            if run.get("status") in OUTCOMES:
+                return OUTCOMES[run["status"]], run
             if self.now() - started >= deadline:
                 return EXIT_STILL_RUNNING, run
             self.sleep(self.interval)
@@ -163,6 +165,25 @@ def describe(run: dict) -> list[str]:
     ]
 
 
+def queue(post: Callable[[str, dict], tuple[int, dict]], args: argparse.Namespace, out: Callable[[str], None]) -> int:
+    body = {"repo": args.repo, "plan": args.plan, "branch": args.branch}
+    if args.mode:
+        body["mode"] = args.mode
+    if args.title:
+        body["title"] = args.title
+    code, answer = post("/runs", body)
+    if code == 201:
+        out(answer["id"])
+        return EXIT_DONE
+    if code == 409:
+        live = answer.get("run") or {}
+        out(f"a live run already holds {args.repo} {args.plan}: {live.get('id')}   "
+            f"status {live.get('status')}   branch {live.get('branch') or '-'}")
+        return EXIT_CONFLICT
+    out(f"the farm rejected the request (HTTP {code}): {answer.get('error', '-')}")
+    return EXIT_ERROR
+
+
 def duration(text: str) -> float:
     match = re.fullmatch(r"(\d+)([smh])", text)
     if not match:
@@ -178,55 +199,36 @@ class Parser(argparse.ArgumentParser):
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser = Parser(
-        prog="wait.py",
-        description="Follow a ralphex-farm run to its end.",
-        epilog="exit status: 0 done, 1 error, 2 no run, 3 farm unreachable or refused, "
-        "4 still running at the deadline, 5 several new runs, 64 wrong arguments",
+        prog="farm.py",
+        description="Queue a plan on ralphex-farm, or follow a run to its end.",
+        epilog="queue exit status: 0 queued (prints the run id), 1 rejected, 3 farm unreachable or refused, "
+        "5 a live run holds the plan. wait exit status: 0 done, 1 error, 2 canceled, 3 farm unreachable or refused, "
+        "4 still running at the deadline. 64 wrong arguments",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    cursor = commands.add_parser("cursor", help="print the start time of the latest run for a repository and branch")
-    cursor.add_argument("repo")
-    cursor.add_argument("branch")
-    wait = commands.add_parser("wait", help="wait for the run after the cursor, or for a known run")
-    wait.add_argument("repo", nargs="?")
-    wait.add_argument("branch", nargs="?")
-    wait.add_argument("--after", type=int, help="the value cursor printed before the task was queued")
-    wait.add_argument("--run-id", help="follow this run and skip discovery")
-    wait.add_argument("--claim-timeout", type=duration, default="6h")
+    queue_cmd = commands.add_parser("queue", help="queue a plan and print the new run id")
+    queue_cmd.add_argument("repo")
+    queue_cmd.add_argument("plan", help="repo-relative path of the plan on the default branch")
+    queue_cmd.add_argument("branch")
+    queue_cmd.add_argument("--mode", choices=["review"], help="re-run only the review pipeline on an existing branch")
+    queue_cmd.add_argument("--title", help="default: the plan's file name")
+    wait = commands.add_parser("wait", help="follow a run to its end")
+    wait.add_argument("run_id")
     wait.add_argument("--deadline", type=duration, default="12h")
-    args = parser.parse_args(argv)
-    if args.command == "wait":
-        if args.run_id is None and (args.repo is None or args.branch is None or args.after is None):
-            parser.error("wait needs <repo> <branch> --after <cursor>, or --run-id <id>")
-    return args
+    return parser.parse_args(argv)
 
 
-def run(args: argparse.Namespace, waiter: Waiter) -> int:
-    if args.command == "cursor":
-        waiter.out(str(waiter.cursor(args.repo, args.branch)))
-        return EXIT_DONE
+def run(args: argparse.Namespace, waiter: Waiter, post: Callable[[str, dict], tuple[int, dict]] = http_post) -> int:
+    if args.command == "queue":
+        return queue(post, args, waiter.out)
 
-    started = waiter.now()
-    run_id = args.run_id
-    if run_id is None:
-        status, found = waiter.discover(args.repo, args.branch, args.after, args.claim_timeout)
-        if status == EXIT_NO_RUN:
-            waiter.out(f"no run for {args.repo} {args.branch} after {args.after} within the claim timeout")
-            return status
-        if status == EXIT_AMBIGUOUS:
-            waiter.out(f"several runs for {args.repo} {args.branch} after {args.after}, pick one with --run-id:")
-            for r in found:
-                waiter.out(f"  {r['id']}   status {r.get('status')}   started_at {r['started_at']}")
-            return status
-        run_id = found["id"]
-
-    status, last = waiter.follow(run_id, args.deadline, started)
+    status, last = waiter.follow(args.run_id, args.deadline, waiter.now())
     for line in describe(last):
         waiter.out(line)
     if status == EXIT_STILL_RUNNING:
-        waiter.out(f"still running at the deadline: wait again with --run-id {run_id}")
+        waiter.out(f"still running at the deadline: wait for {args.run_id} again")
     if status == EXIT_ERROR:
-        tail = waiter.log_tail(run_id)
+        tail = waiter.log_tail(args.run_id)
         if tail is None:
             waiter.out("log       unavailable")
         else:
@@ -241,7 +243,7 @@ def main() -> int:
     try:
         return run(args, Waiter(out=lambda line: print(line, flush=True)))
     except FarmError as err:
-        print(f"wait.py: {err}", file=sys.stderr)
+        print(f"farm.py: {err}", file=sys.stderr)
         return EXIT_FARM
 
 
