@@ -34,6 +34,7 @@ else reads it.
 | `scripts/update-cc.fish` | restarts Claude on its own conversation after an update | script palette |
 | `scripts/ws-shelve.fish`, `ws-unshelve.fish` | put a workspace away and bring it back | script palette |
 | `scripts/agents-dashboard.fish` | jumps to the "agents" dashboard page row, reopens it when gone, goes back when already on it | ⌘D "Agents", Tuna Hyper d d |
+| `scripts/ws-archive.fish` | moves a top-level session nobody selected for 7 days, with its companions, into a collapsed "archive" workspace, and back to its workspace when it is selected; records in `~/.local/state/agterm/archive.json` | `hooks.conf` `app.launched` and `session.selected` (a sweep at most once a day), palette "Archive stale sessions", "Restore archive" |
 | `../fish/functions/ccl.fish` | resume this session's recorded conversation | by hand |
 | `../fish/functions/claude.fish` | tags a fresh run with an explicit session id | every `claude` invocation |
 | `../claude/settings.json` | registers the four hooks above | - |
