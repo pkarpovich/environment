@@ -33,6 +33,7 @@ else reads it.
 | `scripts/fork-cc.fish` | forks this session's conversation into a new session below it | palette "Fork Claude session" |
 | `scripts/update-cc.fish` | restarts Claude on its own conversation after an update | script palette |
 | `scripts/ws-shelve.fish`, `ws-unshelve.fish` | put a workspace away and bring it back | script palette |
+| `scripts/agents-dashboard.fish` | jumps to the "agents" dashboard page row, reopens it when gone, goes back when already on it | ⌘D "Agents" |
 | `../fish/functions/ccl.fish` | resume this session's recorded conversation | by hand |
 | `../fish/functions/claude.fish` | tags a fresh run with an explicit session id | every `claude` invocation |
 | `../claude/settings.json` | registers the four hooks above | - |
