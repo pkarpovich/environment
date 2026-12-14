@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "settings": {
+    "gidora.tabs.close_inactive_tabs": false,
+    "gidora.tabs.group_background_links": true,
+    "gidora.tabs.toolbar_beside_vertical_tabs": true
+  },
+  "extensions": [
+    {"id": "blockjmkbacgjkknlgpkjjiijinjdanf", "pinned": true},
+    {"id": "aeblfdkhhhdcdjpifhhbdiojplfjncoa", "pinned": true},
+    {"id": "cnjifjpddelmedmihgijeibhnjfabmlf", "pinned": true},
+    {"id": "alblebhaoakdgapamjdifdfnaicpnklm"},
+    {"id": "fkgamejmaiikhojcmjoaaegdimdalnom"}
+  ]
+}
