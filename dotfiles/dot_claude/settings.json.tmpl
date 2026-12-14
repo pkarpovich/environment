@@ -122,6 +122,16 @@
     ],
     "PostToolUse": [
       {
+        "matcher": "ListAgents",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/claude-siesta hook list",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "hooks": [
           {
             "type": "command",
@@ -152,6 +162,16 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/claude-siesta hook send",
+            "timeout": 30
+          }
+        ]
+      },
       {
         "matcher": "",
         "hooks": [
