@@ -130,14 +130,14 @@
       "updatedAt": "2026-11-24T11:52:17.475Z"
     },
     "agterm": {
-      "commit": "7d2fc062e0c5df79b1aa400dbcfd93500dfbe1d9",
+      "commit": "96d58ce9b09ff106f38d4431682df10b5779c1c5",
       "installedAt": "2026-12-09T14:17:57.000Z",
-      "skillFolderHash": "8f1ee8c56baacd2cb3c898ac0002bc7c5ceacb28",
+      "skillFolderHash": "b583dd188823d6f00c8371cedaaa1d701498db0c",
       "skillPath": "plugins/agterm/skills/agterm/SKILL.md",
       "source": "umputun/agterm",
       "sourceType": "github",
       "sourceUrl": "https://github.com/umputun/agterm.git",
-      "updatedAt": "2026-12-09T14:17:57.000Z"
+      "updatedAt": "2026-12-15T12:50:14.640Z"
     }
   },
   "dismissed": {}

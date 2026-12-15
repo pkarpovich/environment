@@ -63,10 +63,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/umputun/agterm.git",
       "skillPath": "plugins/agterm/skills/agterm/SKILL.md",
-      "skillFolderHash": "92ff167fb3d56c8fb6835112befb17a3b9fd151d",
+      "skillFolderHash": "b583dd188823d6f00c8371cedaaa1d701498db0c",
       "installedAt": "2026-09-29T13:56:34.644Z",
-      "updatedAt": "2026-11-21T20:07:26.664Z",
-      "commit": "3ee29c3cc2caa2811b85f3ddd3bf978edcd9ea63"
+      "updatedAt": "2026-12-15T12:49:43.864Z",
+      "commit": "96d58ce9b09ff106f38d4431682df10b5779c1c5"
     },
     "langfuse": {
       "source": "langfuse/skills",
