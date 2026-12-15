@@ -17,6 +17,8 @@ cask("utm")
 brew("qemu")
 # file share for the VM: the macOS SMB server breaks on large directory listings
 brew("samba")
+# relays the WSL tunnel port to the LAN address for the phone; the launchd agent is a local file
+brew("socat")
 
 # software KVM over a Pi Zero and the Elgato capture card above; the cask also
 # links the `kvmzero` CLI
