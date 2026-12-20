@@ -1,0 +1,1 @@
+Consilium, phase 2: debate. All four positions are in {{RUN}}/positions/. Read them, then debate by mail as your role, as your brief describes. Keep your own section of {{RUN}}/pros-cons.md current. Send the moderator `READY <your name>` when you have nothing to add.

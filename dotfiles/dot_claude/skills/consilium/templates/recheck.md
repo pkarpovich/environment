@@ -1,0 +1,1 @@
+Consilium, phase 3: the `## Decisions` section of {{RUN}}/pros-cons.md changed after your CONFIRMED. Read it again. If it still states your view, run `{{HASH}}` and send the moderator `CONFIRMED <your name> <hash>`. If not, send `WITHDRAW <your name>` and go on.
