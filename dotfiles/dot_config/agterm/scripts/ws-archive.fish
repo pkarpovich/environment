@@ -62,7 +62,7 @@ function sweep --inherit-variable AGTERMCTL --inherit-variable JQ --inherit-vari
     # a session dragged out of archive or closed by hand leaves a stale record
     save --argjson kept (printf '%s' $tree | $JQ -c --arg arch "$arch" '[.result.tree.workspaces[] | select(.id == $arch) | .sessions[].id]') \
         'with_entries(select(.key as $k | $kept | index($k)))'
-    test (count $stale) -gt 0; or return
+    test (count $stale) -gt 0; or return 0
     if test -z "$arch"
         set arch ($AGTERMCTL workspace new $ARCHIVE --collapsed $ctl)
         or return 1
