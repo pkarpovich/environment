@@ -4,6 +4,7 @@
 act
 agent-browser
 agterm
+antigravity-cli
 appcleaner
 Apple Configurator
 ardia
@@ -28,6 +29,7 @@ claude-siesta
 claude-usage-bar
 cleanshot
 codex
+codexbar
 commit-author-refresher
 coreutils
 ctop

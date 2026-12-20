@@ -54,6 +54,7 @@ cask("umputun/apps/revmux", trusted: true)
 brew("jnsahaj/lumen/lumen", trusted: true)
 brew("commit-author-refresher")
 cask("codex")
+cask("antigravity-cli")
 # the desktop app; Claude Code itself is the native installer, not brew
 cask("claude")
 brew("umputun/apps/ralphex", trusted: true)
@@ -159,6 +160,7 @@ cask("karabiner-elements")
 cask("tuna")
 # Blimp-Labs ships it ad-hoc signed, so homebrew/cask would not take it; the cask lives in my tap
 cask("pkarpovich/apps/claude-usage-bar", trusted: true)
+cask("codexbar")
 
 ### my own tools
 
