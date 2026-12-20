@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>limits · 5h / 7d</title>
+<style>
+:root {
+  --bg: var(--agterm-background, #292520);
+  --ink: var(--agterm-foreground, #e5c7a9);
+  --dim: color-mix(in oklab, var(--ink) 50%, var(--bg));
+  --faint: color-mix(in oklab, var(--ink) 26%, var(--bg));
+  --rule: color-mix(in oklab, var(--ink) 12%, var(--bg));
+  --l1: var(--agterm-color-2, #85c54c);
+  --l2: var(--agterm-color-4, #1398b9);
+  --l3: var(--agterm-color-3, #f5ae2e);
+  --l4: var(--agterm-color-5, #d0633d);
+  --hot: var(--agterm-color-9, #ff645a);
+  --serif: "Instrument Serif", "PT Serif", Georgia, serif;
+  --mono: "Iosevka", "Iosevka Term", "SF Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--bg); color: var(--ink); height: 100%; overflow: hidden; -webkit-user-select: none; cursor: default; }
+body { padding: 9px 12px 0; font: 11px/1 var(--mono); font-variant-numeric: tabular-nums; }
+
+.grid { display: grid; grid-template-columns: 48px 1fr 1fr; column-gap: 12px; }
+
+.row { padding: 7px 0 6px; align-items: center; animation: rise .35s ease-out both; }
+.row:nth-child(2) { animation-delay: .05s; }
+.row:nth-child(3) { animation-delay: .1s; }
+.settled .row { animation: none; }
+.name { font-size: 10.5px; color: var(--dim); text-transform: lowercase; }
+.cell { --c: var(--l1); }
+.cell.l2 { --c: var(--l2); } .cell.l3 { --c: var(--l3); } .cell.l4 { --c: var(--l4); } .cell.l5 { --c: var(--hot); }
+.cell .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.cell b { font-weight: 600; font-size: 12px; color: var(--c); }
+.cell b small { font-weight: 400; font-size: 9px; color: var(--dim); margin-left: 1px; }
+.pace { font-size: 10.5px; color: var(--dim); }
+.pace.over { color: var(--hot); } .pace.under { color: var(--l1); }
+.track { position: relative; height: 3px; border-radius: 2px; background: var(--rule); }
+.track i { display: block; height: 100%; border-radius: 2px; background: var(--c); transition: width .5s ease, background .3s; }
+.track u { position: absolute; top: -2px; width: 1px; height: 7px; background: var(--ink); opacity: .55; }
+.cell .left { display: block; margin-top: 4px; text-align: right; font-size: 10.5px; color: var(--dim); }
+.cell.none { color: var(--faint); font-size: 10px; }
+
+
+@keyframes rise { from { opacity: 0; transform: translateY(3px); } }
+</style>
+</head>
+<body>
+<div id="rows"></div>
+<script>
+const left = (secs) => {
+  const s = Math.max(0, secs);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
+};
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+const WINDOW = { "5h": 5 * 3600, "7d": 7 * 86400 };
+const level = (pct) => pct > 80 ? "l5" : pct > 60 ? "l4" : pct > 40 ? "l3" : pct > 20 ? "l2" : "";
+
+// pace = used minus the share of the window already elapsed; within 5 points it is noise, not an alarm
+function cell(w) {
+  if (!w || w.used == null) return `<div class="cell none">-</div>`;
+  const used = Math.round(w.used);
+  let pace = "", tick = "", reset = "";
+  if (w.resets) {
+    const remaining = Math.max(0, w.resets - Date.now() / 1000);
+    const ideal = Math.round(Math.min(100, Math.max(0, (1 - remaining / WINDOW[w.label]) * 100)));
+    const d = used - ideal;
+    const cls = d > 5 ? "over" : d < -5 ? "under" : "";
+    pace = `<span class="pace ${cls}">${d > 0 ? "↑" : d < 0 ? "↓" : "="}${Math.abs(d)}%</span>`;
+    tick = `<u style="left:${ideal}%"></u>`;
+    reset = `<span class="left">${left(remaining)}</span>`;
+  }
+  return `<div class="cell ${level(used)}"><div class="top"><b>${used}<small>%</small></b>${pace}</div>` +
+    `<div class="track"><i style="width:${Math.min(used, 100)}%"></i>${tick}</div>${reset}</div>`;
+}
+
+function render(p) {
+  let rows = "";
+  for (const [name, wins] of Object.entries(p.limits)) {
+    const by = Object.fromEntries((wins || []).map((w) => [w.label, w]));
+    rows += `<div class="grid row"><span class="name">${esc(name)}</span>${cell(by["5h"])}${cell(by["7d"])}</div>`;
+  }
+  document.getElementById("rows").innerHTML = rows;
+}
+
+let first = true;
+function load() {
+  const s = document.createElement("script");
+  s.src = "data.js?" + Date.now();
+  s.onload = () => {
+    s.remove();
+    if (!window.PANEL) return;
+    if (!first) document.body.classList.add("settled");
+    render(window.PANEL);
+    first = false;
+  };
+  s.onerror = () => s.remove();
+  document.head.appendChild(s);
+}
+load();
+setInterval(load, 10000);
+</script>
+</body>
+</html>

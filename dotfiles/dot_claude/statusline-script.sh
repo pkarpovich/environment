@@ -76,6 +76,13 @@ weekly_reset=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty'
 fivehour_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 fivehour_reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 
+# the agterm limits panel reads the plan windows from here, since nothing else exposes them offline
+limits=$(echo "$input" | jq -c '.rate_limits // empty')
+if [ -n "$limits" ]; then
+    mkdir -p "$HOME/.local/state/claude"
+    printf '%s' "$limits" > "$HOME/.local/state/claude/rate-limits.json"
+fi
+
 sep=""
 if [ -n "$context_percent" ]; then
     used_k=$(( max_ctx * context_percent / 100 / 1000 ))
