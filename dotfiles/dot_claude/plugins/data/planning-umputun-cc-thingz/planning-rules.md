@@ -22,6 +22,16 @@ Why this matters: when a plan ships with the implementation already written, the
 - CLI flag declarations or struct field lists
 - Cargo.toml additions or config-file deltas
 
+## Task granularity
+
+This overrides "each task = ONE logical unit (one function, one endpoint, one component)" and "aim for ~5 checkboxes per task", both in the plan template and in the plan-review checklist.
+
+A task covers one whole concern - a layer, or a vertical slice of the feature - and may span many files. Prefer a handful of wide tasks over many narrow ones. Split only where a later task depends on an earlier one being finished and tested, or where the concerns are genuinely independent.
+
+Upper bound: one fresh session can finish the task and leave one commit with green tests. A task that cannot is too wide.
+
+A checkbox names an outcome, not a single edit. The contract, the decisions and the Files block stay in the task body: a wide task still has to pass "Tasks must be concrete, not headlines".
+
 ## Tasks must be concrete, not headlines
 
 Each task must specify the work well enough that a fresh execution session builds the intended thing without inventing the design. A task that only names an outcome and chains components (`implement ingest.go: upload -> parse -> write to the stores`) leaves the contract, the mechanism, the wiring, and the rationale to imagination - different sessions invent different, incompatible, or subtly-wrong designs, and across a plan the pieces stop fitting.
