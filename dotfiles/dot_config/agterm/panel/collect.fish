@@ -50,7 +50,7 @@ while true
         (date +%s) $claude $codex $gemini >$state/data.js.tmp
     mv -f $state/data.js.tmp $state/data.js
     if test $opened -eq 0
-        agtermctl sidebar panel open --html $state/limits.html --cwd $state --js --all-windows --height 165 >/dev/null
+        agtermctl sidebar panel open --html $state/limits.html --cwd $state --js --all-windows --height 192 >/dev/null
         and set opened 1
     end
     set tick (math $tick + 1)

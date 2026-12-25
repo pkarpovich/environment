@@ -33,8 +33,9 @@ else reads it.
 | `scripts/fork-cc.fish` | forks this session's conversation into a new session below it | palette "Fork Claude session" |
 | `scripts/update-cc.fish` | restarts Claude on its own conversation after an update | script palette |
 | `scripts/ws-shelve.fish`, `ws-unshelve.fish` | put a workspace away and bring it back | script palette |
-| `scripts/agents-dashboard.fish` | jumps to the "agents" dashboard page row, reopens it when gone, goes back when already on it | ⌘D "Agents", Tuna Hyper d d |
+| `scripts/agents-dashboard.fish` | jumps to the "Dashboard" page row, reopens it when gone, goes back when already on it | ⌘D "Dashboard", Tuna Hyper d d |
 | `scripts/ws-archive.fish` | moves a top-level session nobody selected for 7 days, with its companions, into a collapsed "archive" workspace, and back to its workspace when it is selected; records in `~/.local/state/agterm/archive.json` | `hooks.conf` `app.launched` and `session.selected` (a sweep at most once a day), palette "Archive stale sessions", "Restore archive" |
+| `scripts/views.fish` | rebuilds the sidebar projections: `needs-you` (waiting for you, working, finished or opened in the last 12 hours), `forgotten` (a request you never came back to, collected hourly by the dashboard's `forgotten.py`) and `work` (attached from another machine); flags the sessions that wait for you and unflags the rest, so a flag set by hand does not stay | `hooks.conf` `status` and `session.selected`; the sidebar panel switches between them |
 | `../fish/functions/ccl.fish` | resume this session's recorded conversation | by hand |
 | `../fish/functions/claude.fish` | tags a fresh run with an explicit session id | every `claude` invocation |
 | `../claude/settings.json` | registers the four hooks above | - |

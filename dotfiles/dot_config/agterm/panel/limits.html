@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <title>limits · 5h / 7d</title>
 <style>
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #c9a27c; }
+@property --wash { syntax: "<color>"; inherits: true; initial-value: transparent; }
 :root {
   --bg: var(--agterm-background, #292520);
   --ink: var(--agterm-foreground, #e5c7a9);
   --dim: color-mix(in oklab, var(--ink) 50%, var(--bg));
   --faint: color-mix(in oklab, var(--ink) 26%, var(--bg));
   --rule: color-mix(in oklab, var(--ink) 12%, var(--bg));
-  --l1: var(--agterm-color-2, #85c54c);
-  --l2: var(--agterm-color-4, #1398b9);
-  --l3: var(--agterm-color-3, #f5ae2e);
-  --l4: var(--agterm-color-5, #d0633d);
+  --warn: var(--agterm-color-3, #f5ae2e);
   --hot: var(--agterm-color-9, #ff645a);
-  --serif: "Instrument Serif", "PT Serif", Georgia, serif;
+  --ui: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+  --spring: cubic-bezier(.3, 1.35, .5, 1);
   --mono: "Iosevka", "Iosevka Term", "SF Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { background: var(--bg); color: var(--ink); height: 100%; overflow: hidden; -webkit-user-select: none; cursor: default; }
-body { padding: 9px 12px 0; font: 11px/1 var(--mono); font-variant-numeric: tabular-nums; }
+body { --tint: var(--ink); --wash: var(--bg); display: flex; flex-direction: column; padding: 4px 12px 9px; font: 11px/1 var(--mono); font-variant-numeric: tabular-nums; background: linear-gradient(to bottom, var(--bg), var(--wash) 85%); transition: --tint .45s ease, --wash .45s ease; }
+#rows { flex: 0 1 auto; min-height: 0; overflow: hidden; }
 
 .grid { display: grid; grid-template-columns: 48px 1fr 1fr; column-gap: 12px; }
 
@@ -29,25 +30,40 @@ body { padding: 9px 12px 0; font: 11px/1 var(--mono); font-variant-numeric: tabu
 .row:nth-child(3) { animation-delay: .1s; }
 .settled .row { animation: none; }
 .name { font-size: 10.5px; color: var(--dim); text-transform: lowercase; }
-.cell { --c: var(--l1); }
-.cell.l2 { --c: var(--l2); } .cell.l3 { --c: var(--l3); } .cell.l4 { --c: var(--l4); } .cell.l5 { --c: var(--hot); }
+.cell { --c: var(--dim); }
+.cell.warn { --c: var(--warn); } .cell.hot { --c: var(--hot); }
 .cell .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-.cell b { font-weight: 600; font-size: 12px; color: var(--c); }
-.cell b small { font-weight: 400; font-size: 9px; color: var(--dim); margin-left: 1px; }
-.pace { font-size: 10.5px; color: var(--dim); }
-.pace.over { color: var(--hot); } .pace.under { color: var(--l1); }
+.cell b { font-weight: 400; font-size: 12px; color: var(--c); }
+.cell.warn b, .cell.hot b { font-weight: 600; }
+.proj { font-size: 10.5px; color: var(--c); white-space: nowrap; }
 .track { position: relative; height: 3px; border-radius: 2px; background: var(--rule); }
 .track i { display: block; height: 100%; border-radius: 2px; background: var(--c); transition: width .5s ease, background .3s; }
 .track u { position: absolute; top: -2px; width: 1px; height: 7px; background: var(--ink); opacity: .55; }
-.cell .left { display: block; margin-top: 4px; text-align: right; font-size: 10.5px; color: var(--dim); }
+.cell .left { display: block; margin-top: 4px; text-align: right; font-size: 10.5px; color: var(--c); white-space: nowrap; }
 .cell.none { color: var(--faint); font-size: 10px; }
 
+
+.dock { flex: none; display: flex; justify-content: center; margin-top: auto; padding-top: 5px; }
+.dock:empty { display: none; }
+.dock button { position: relative; display: flex; align-items: center; justify-content: center; width: 27px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--dim); transition: width .3s var(--spring), background .2s, color .2s; }
+.dock button:hover { color: var(--ink); }
+.dock svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dock b { font: 600 12px/1 var(--ui); text-transform: uppercase; }
+.dock svg, .dock b { transform: scale(.86); transition: transform .3s var(--spring), opacity .2s; }
+.dock .on { color: color-mix(in oklab, var(--tint) 78%, var(--ink)); background: color-mix(in oklab, var(--tint) 22%, transparent); }
+.dock .on svg, .dock .on b { transform: scale(1.08); }
+.dock button::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0; transition: opacity .2s; }
+.dock .far { width: 15px; }
+.dock .far svg, .dock .far b { transform: scale(.2); opacity: 0; }
+.dock .far::after { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 @keyframes rise { from { opacity: 0; transform: translateY(3px); } }
 </style>
 </head>
 <body>
 <div id="rows"></div>
+<div class="dock" id="dock"></div>
 <script>
 const left = (secs) => {
   const s = Math.max(0, secs);
@@ -57,24 +73,37 @@ const left = (secs) => {
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const WINDOW = { "5h": 5 * 3600, "7d": 7 * 86400 };
-const level = (pct) => pct > 80 ? "l5" : pct > 60 ? "l4" : pct > 40 ? "l3" : pct > 20 ? "l2" : "";
+const HOUR = 3600, DAY = 86400;
+const RULES = { "5h": { quiet: HOUR / 2, hot: HOUR }, "7d": { quiet: DAY / 2, hot: DAY } };
 
-// pace = used minus the share of the window already elapsed; within 5 points it is noise, not an alarm
+// used -> projected at reset, at the average rate since the window opened. The percentage comes
+// rounded, so early in a window the projection would be mostly rounding error.
 function cell(w) {
   if (!w || w.used == null) return `<div class="cell none">-</div>`;
-  const used = Math.round(w.used);
-  let pace = "", tick = "", reset = "";
-  if (w.resets) {
-    const remaining = Math.max(0, w.resets - Date.now() / 1000);
-    const ideal = Math.round(Math.min(100, Math.max(0, (1 - remaining / WINDOW[w.label]) * 100)));
-    const d = used - ideal;
-    const cls = d > 5 ? "over" : d < -5 ? "under" : "";
-    pace = `<span class="pace ${cls}">${d > 0 ? "↑" : d < 0 ? "↓" : "="}${Math.abs(d)}%</span>`;
-    tick = `<u style="left:${ideal}%"></u>`;
-    reset = `<span class="left">${left(remaining)}</span>`;
+  const size = WINDOW[w.label], rule = RULES[w.label];
+  const remaining = w.resets ? w.resets - Date.now() / 1000 : null;
+  // Codex reports only while it runs, so the last figure outlives its window
+  const used = remaining !== null && remaining <= 0 ? 0 : Math.round(w.used);
+  let cls = "", proj = "", tick = "", foot = "";
+  if (remaining > 0) {
+    const elapsed = size - remaining;
+    const projected = elapsed >= rule.quiet ? Math.round(used * size / elapsed) : null;
+    foot = left(remaining);
+    tick = `<u style="left:${Math.min(100, Math.max(0, elapsed / size * 100))}%"></u>`;
+    if (used >= 100) {
+      cls = "hot";
+      foot = `reset ${foot}`;
+    } else if (projected !== null) {
+      proj = `→ ${projected}%`;
+      if (projected > 100) {
+        const out = elapsed * (100 - used) / used;
+        cls = out < rule.hot ? "hot" : "warn";
+        foot = `out ${left(out)}`;
+      }
+    }
   }
-  return `<div class="cell ${level(used)}"><div class="top"><b>${used}<small>%</small></b>${pace}</div>` +
-    `<div class="track"><i style="width:${Math.min(used, 100)}%"></i>${tick}</div>${reset}</div>`;
+  return `<div class="cell ${cls}"><div class="top"><b>${used}%</b><span class="proj">${proj}</span></div>` +
+    `<div class="track"><i style="width:${Math.min(used, 100)}%"></i>${tick}</div><span class="left">${foot || "&nbsp;"}</span></div>`;
 }
 
 function render(p) {
@@ -102,6 +131,86 @@ function load() {
 }
 load();
 setInterval(load, 10000);
+
+// One icon per sidebar projection of this window, whoever stored it, after the whole tree. Only a
+// projection tints the panel, so the colour says that the sidebar is narrowed.
+const LOOK = {
+  "all": { icon: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/>' },
+  "needs-you": { tint: "var(--agterm-color-3, #f5ae2e)", icon: '<path d="M13.5 7.6c0 2.8-2.5 4.9-5.5 4.9-.7 0-1.4-.1-2-.3L3 13.5l.7-2.6a4.6 4.6 0 0 1-1.2-3.300C2.500 4.800 5 2.700 8 2.700s5.500 2.100 5.500 4.900Z"/>' },
+  "forgotten": { tint: "var(--agterm-color-5, #d0633d)", icon: '<path d="M2.600 6.200A5.600 5.600 0 1 1 2.400 8.600M2.300 3.200v3.100h3.100M8 5.200V8l2 1.300"/>' },
+  "work": { tint: "#2f7de1", icon: '<path d="M2.500 5.500h11v7.500h-11ZM6 5.500V3.200h4v2.300M2.500 9h11"/>' },
+};
+const TINTS = ["var(--agterm-color-4, #6fa8dc)", "var(--agterm-color-2, #9bbf65)", "var(--agterm-color-5, #c58bd0)", "var(--agterm-color-6, #6cc0b4)"];
+const CROWDED = 6, NEAR = 2;
+const $ = (id) => document.getElementById(id);
+let views = [], sel = 0, hover = null;
+
+// agterm shows the page title in the panel's header
+const TITLE = document.title;
+function title() {
+  const v = views[hover ?? sel];
+  document.title = v ? `${v.name.replace(/-/g, " ")} · ${v.count}` : TITLE;
+}
+
+function paint() {
+  [...$("dock").children].forEach((b, i) => {
+    b.classList.toggle("on", i === sel);
+    b.classList.toggle("far", views.length > CROWDED && Math.abs(i - sel) > NEAR);
+  });
+  const name = views[sel]?.name;
+  const tint = !name || name === "all" ? null : LOOK[name]?.tint || TINTS[(sel - 1) % TINTS.length];
+  document.body.style.setProperty("--tint", tint || "var(--ink)");
+  document.body.style.setProperty("--wash", tint ? `color-mix(in oklab, ${tint} 11%, var(--bg))` : "var(--bg)");
+  title();
+}
+
+async function loadViews() {
+  const res = await window.agterm.request("tree");
+  const tree = res.tree || res;
+  const order = Object.keys(LOOK), rank = (p) => (order.indexOf(p.name) + 1 || order.length + 1);
+  const stored = (tree.projections || []).sort((a, b) => rank(a) - rank(b));
+  const pages = new Set(tree.workspaces.flatMap((w) => w.sessions).filter((s) => s.content === "page").map((s) => s.id));
+  const total = tree.workspaces.flatMap((w) => w.sessions).length - pages.size;
+  const next = stored.length ? [{ name: "all", count: total }, ...stored.map((p) => ({ name: p.name, count: p.sessions.filter((id) => !pages.has(id)).length }))] : [];
+  if (next.map((v) => v.name).join("\n") !== views.map((v) => v.name).join("\n")) {
+    hover = null;
+    $("dock").innerHTML = next.map((v) => `<button>${LOOK[v.name] ? `<svg viewBox="0 0 16 16">${LOOK[v.name].icon}</svg>` : `<b>${esc(v.name[0])}</b>`}</button>`).join("");
+  }
+  views = next;
+  sel = 1 + stored.findIndex((p) => p.name === tree.activeProjection);
+  paint();
+}
+
+function show(i) {
+  if (i === sel || !views[i]) return;
+  sel = i;
+  paint();
+  (i ? window.agterm.request("sidebar.projection.show", { args: { name: views[i].name } })
+    : window.agterm.request("sidebar.mode", { args: { mode: "tree" } })).finally(loadViews);
+}
+
+const index = (e) => [...$("dock").children].indexOf(e.target.closest("button"));
+$("dock").onclick = (e) => show(index(e));
+$("dock").onmouseover = (e) => { hover = index(e) < 0 ? null : index(e); title(); };
+$("dock").onmouseleave = () => { hover = null; title(); };
+
+// a two-finger sideways swipe moves by one view; its momentum must not move by a second one
+let travel = 0, moved = false, lastWheel = 0;
+addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (e.timeStamp - lastWheel > 140) { travel = 0; moved = false; }
+  lastWheel = e.timeStamp;
+  travel += e.deltaX;
+  if (moved || Math.abs(travel) < 45) return;
+  moved = true;
+  show(sel + Math.sign(travel));
+}, { passive: false });
+
+if (window.agterm) {
+  loadViews();
+  setInterval(loadViews, 3000);
+}
 </script>
 </body>
 </html>
