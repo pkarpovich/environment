@@ -13,7 +13,7 @@
 #               The script owns the flags: one set by hand goes away on the next run
 #
 # The Dashboard page is in every list. A companion belongs to its parent's work, so
-# needs-you has it only when you opened it. statusSince does not survive an agterm
+# needs-you has it only when you opened it or when it asks you, not the parent. statusSince does not survive an agterm
 # restart, so ages come from the dashboard's finished.js and verdicts.js.
 set -l AGTERMCTL /opt/homebrew/bin/agtermctl
 set -l JQ /opt/homebrew/bin/jq
@@ -27,7 +27,7 @@ test -n "$AGT_WINDOW_ID"; and set -a ctl --window $AGT_WINDOW_ID
 
 set -l tree ($AGTERMCTL tree --json $ctl | string collect)
 or exit 1
-set -l verdicts (string replace -rf '^V\((.*)\);$' '$1' <$DIR/verdicts.js | $JQ -cs 'map({(.agterm): {ts, p}}) | add // {}')
+set -l verdicts (string replace -rf '^V\((.*)\);$' '$1' <$DIR/verdicts.js | $JQ -cs 'map({(.agterm): {ts, p, direct}}) | add // {}')
 set -l finishes (string replace -rf '^F\((\{.*\})$' '$1' <$DIR/finished.js | $JQ -cs 'map({(.session): .ts}) | add // {}')
 set -l forgotten (string replace -rf '^FG\((.*)\);$' '$1' <$DIR/forgotten.js | $JQ -cs '[.[].items[].session]')
 
@@ -38,8 +38,9 @@ for line in (printf '%s' $tree | $JQ -r --argjson v "$verdicts" --argjson f "$fi
     | [$all[] | select(.content == "page" and .name == "Dashboard") | .id] as $page
     | [$all[] | select(.content != "page")] as $s
     | [$s[] | (.status // "idle") as $st
-        | select(.parent == null and ($st == "blocked" or $st == "completed"
-            or ($st == "idle" and ($v[.id].p // 0) >= 0.5 and $v[.id].ts >= $week)))
+        | (($v[.id].p // 0) >= 0.5 and $v[.id].ts >= $week) as $asks
+        | select(if .parent then $st != "active" and $asks and $v[.id].direct
+            else $st == "blocked" or $st == "completed" or ($st == "idle" and $asks) end)
         | .id] as $waiting
     # in the flagged view, unflagging the selected session would move the selection
     | (.result.tree.sidebarMode == "flagged") as $flaggedView
