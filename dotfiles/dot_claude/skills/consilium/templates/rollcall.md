@@ -1,0 +1,1 @@
+Consilium, roll call before phase 3: all four have sent READY. If you sent no debate message after your last READY and have nothing to add now, send the moderator `READY <your name>` again. Otherwise send `WITHDRAW <your name>` and go on with the debate.

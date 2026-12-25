@@ -1,23 +1,20 @@
 #!/bin/zsh
 # usage: launch.zsh <run-dir>
-# Starts the four participants as companions of the calling session, in the current directory,
+# Starts the four participants as companions of the calling session, for the project in the current directory,
 # deals the roles at random and mails each one its brief. <run-dir>/task.md must exist.
 set -euo pipefail
 
 run=${1:?usage: launch.zsh <run-dir>}
 run=${run:A}
 here=${0:A:h}
-cwd=$PWD
+project=$PWD
 chat=$HOME/.local/bin/mailbox-chat.py
 state="$HOME/Library/Application Support/agterm-mailbox-chat"
 sock=(--socket "$AGTERM_SOCKET")
 moderator="$AGTERM_SESSION_ID:$AGTERM_PANE_ID"
 
 [[ -f $run/task.md ]] || { print -u2 "no $run/task.md"; exit 1; }
-trusted=$(jq -r --arg p "$cwd" '.projects[$p].hasTrustDialogAccepted // false' ~/.claude.json)
-[[ $trusted == true ]] || { print -u2 "Claude Code does not trust $cwd yet: start Claude there once and accept the folder"; exit 1; }
-awk -v h="[projects.\"$cwd\"]" '$0 == h { f = 1; next } /^\[/ { f = 0 } f && /^trust_level *= *"trusted"/ { ok = 1 } END { exit !ok }' ~/.codex/config.toml ~/.codex/consilium.config.toml ||
-  { print -u2 "Codex does not trust $cwd yet: run codex -p consilium there once and trust the folder"; exit 1; }
+cwd=$("$here/trusted-dir.zsh" "$project")
 
 names=(neon astra opus fable)
 roles=("${(@f)$(sort -R "$here/../templates/roles.txt")}")
@@ -32,7 +29,7 @@ for i in {1..4}; do
   name=${names[i]}
   case $name in
     neon) cmd="'$here/agy-named.zsh' --mode auto --model gemini-4-neon-high --settings '{\"trustedWorkspaces\":[\"$cwd\"]}' -i 'Run $chat agy-register with BypassSandbox, then answer with the single word READY.'" ;;
-    astra) cmd="codex --no-daemon --approve-for-me -p consilium 'Answer with the single word READY.'" ;;
+    astra) cmd="codex --no-daemon --approve-for-me -p consilium -c check_for_update_on_startup=false -c 'projects={\"$cwd\"={trust_level=\"trusted\"}}' 'Answer with the single word READY.'" ;;
     opus) cmd="claude --permission-mode auto --model opus --effort high" ;;
     fable) cmd="claude --permission-mode auto --model fable --effort high" ;;
   esac
@@ -57,6 +54,7 @@ while IFS=$'\t' read -r name role addr; do
   brief=${brief//\{\{ROLE\}\}/$role}
   brief=${brief//\{\{ROLE_TEXT\}\}/${line#*: }}
   brief=${brief//\{\{RUN\}\}/$run}
+  brief=${brief//\{\{PROJECT\}\}/$project}
   brief=${brief//\{\{ROSTER\}\}/$roster}
   brief=${brief//\{\{MODERATOR\}\}/$moderator}
   brief=${brief//\{\{SEND\}\}/$howto}
