@@ -73,8 +73,6 @@ fi
 
 weekly_pct=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
 weekly_reset=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
-fivehour_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-fivehour_reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 
 # the agterm limits panel reads the plan windows from here, since nothing else exposes them offline
 limits=$(echo "$input" | jq -c '.rate_limits // empty')
@@ -104,43 +102,42 @@ if [ -n "$context_percent" ]; then
     sep=" ${WHITE}|${RESET} "
 fi
 
+time_left() {
+    local d=$(($1 / 86400)) h=$(($1 % 86400 / 3600)) m=$(($1 % 3600 / 60))
+    if [ "$d" -gt 0 ]; then
+        printf "%dd%dh" "$d" "$h"
+    elif [ "$h" -gt 0 ]; then
+        printf "%dh%dm" "$h" "$m"
+    else
+        printf "%dm" "$m"
+    fi
+}
+
+# used -> projected at reset, at the average rate since the window opened. The percentage comes
+# rounded, so in the first 12 hours the projection would be mostly rounding error.
 if [ -n "$weekly_pct" ] && [ -n "$weekly_reset" ]; then
-    weekly_pct_int=$(printf "%.0f" "$weekly_pct" 2>/dev/null || echo "$weekly_pct")
-    now=$(date +%s)
-    delta=$((weekly_reset - now))
-    [ "$delta" -lt 0 ] && delta=0
-    days=$((delta / 86400))
-    hours=$(((delta % 86400) / 3600))
-    mins=$(((delta % 3600) / 60))
-    if [ "$days" -gt 0 ]; then
-        time_left="${days}d${hours}h"
-    elif [ "$hours" -gt 0 ]; then
-        time_left="${hours}h${mins}m"
-    else
-        time_left="${mins}m"
-    fi
+    week=604800
+    used=$(printf "%.0f" "$weekly_pct" 2>/dev/null || echo "$weekly_pct")
+    left=$((weekly_reset - $(date +%s)))
+    elapsed=$((week - left))
+    projected=0
+    [ "$left" -gt 0 ] && [ "$elapsed" -ge 43200 ] && projected=$(((used * week + elapsed / 2) / elapsed))
 
-    if [ "$weekly_pct_int" -gt 80 ]; then
-        WK_COLOR="$FX_RED"
-    elif [ "$weekly_pct_int" -gt 60 ]; then
-        WK_COLOR="$FX_ORANGE"
-    elif [ "$weekly_pct_int" -gt 40 ]; then
+    printf "${sep}${GRAY}wk${RESET} "
+    if [ "$left" -le 0 ]; then
+        printf "${GRAY}0%%${RESET}"
+    elif [ "$used" -ge 100 ]; then
+        printf "${FX_RED}%d%% · reset in %s${RESET}" "$used" "$(time_left "$left")"
+    elif [ "$projected" -gt 100 ]; then
+        out=$((elapsed * (100 - used) / used))
         WK_COLOR="$FX_YELLOW"
-    elif [ "$weekly_pct_int" -gt 20 ]; then
-        WK_COLOR="$FX_CYAN"
+        [ "$out" -lt 86400 ] && WK_COLOR="$FX_RED"
+        printf "${WK_COLOR}%d%% → %d%% · out in %s${RESET}" "$used" "$projected" "$(time_left "$out")"
+    elif [ "$projected" -gt 0 ]; then
+        printf "${GRAY}%d%% → %d%% · %s${RESET}" "$used" "$projected" "$(time_left "$left")"
     else
-        WK_COLOR="$FX_GREEN"
+        printf "${GRAY}%d%% · %s${RESET}" "$used" "$(time_left "$left")"
     fi
-
-    printf "${sep}${GRAY}wk${RESET} ${WK_COLOR}%s${RESET} ${GRAY}·${RESET} ${WK_COLOR}%d%%${RESET}" "$time_left" "$weekly_pct_int"
-
-    week_seconds=604800
-    elapsed=$((week_seconds - delta))
-    ideal_pct=$((elapsed * 100 / week_seconds))
-    pace_delta=$((weekly_pct_int - ideal_pct))
-
-    pace_badge "$pace_delta"
-
     sep=" ${WHITE}|${RESET} "
 fi
 
@@ -214,24 +211,6 @@ if [ "$has_rate_limits" = "false" ] && [ -n "$cc_version" ]; then
         printf "${sep}${GRAY}%s${RESET} ${MO_COLOR}\$%d${RESET}${GRAY}/\$%d${RESET} ${GRAY}·${RESET} ${MO_COLOR}%d%%${RESET} ${GRAY}·${RESET} ${FX_BLUE}%dwd${RESET}" \
             "$label_c" "${used_c%.*}" "${limit_c%.*}" "$used_pct" "$wd_left"
         pace_badge $(( used_pct - ideal_pct ))
-        sep=" ${WHITE}|${RESET} "
-    fi
-fi
-
-if [ -n "$fivehour_pct" ] && [ -n "$fivehour_reset" ]; then
-    fivehour_pct_int=$(printf "%.0f" "$fivehour_pct" 2>/dev/null || echo "$fivehour_pct")
-    if [ "$fivehour_pct_int" -ge 80 ]; then
-        now5=$(date +%s)
-        delta5=$((fivehour_reset - now5))
-        [ "$delta5" -lt 0 ] && delta5=0
-        h5=$((delta5 / 3600))
-        m5=$(((delta5 % 3600) / 60))
-        if [ "$h5" -gt 0 ]; then
-            time5="${h5}h${m5}m"
-        else
-            time5="${m5}m"
-        fi
-        printf "${sep}${GRAY}5h${RESET} ${FX_RED}%s${RESET} ${GRAY}·${RESET} ${FX_RED}%d%%${RESET}" "$time5" "$fivehour_pct_int"
         sep=" ${WHITE}|${RESET} "
     fi
 fi
