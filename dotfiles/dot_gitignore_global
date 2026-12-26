@@ -14,3 +14,6 @@ dist
 .revmux/
 
 **/.claude/settings.local.json
+
+# /blueprint run directories, only in the repo root: the skill itself has the same name
+/blueprint/

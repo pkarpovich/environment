@@ -1,12 +1,14 @@
 #!/bin/zsh
-# usage: advisors.zsh <run-dir>
+# usage: advisors.zsh <run-dir> [<skill> <brief-template>]
 # Starts astra (Codex) and neon (agy) as companions of the calling session, for the project in the current directory,
 # waits until each takes mail and mails each its brief. <run-dir>/goal.md must exist.
 set -euo pipefail
 
-run=${1:?usage: advisors.zsh <run-dir>}
+run=${1:?usage: advisors.zsh <run-dir> [<skill> <brief-template>]}
 run=${run:A}
 here=${0:A:h}
+skill=${2:-autopilot}
+template=${3:-$here/../templates/advisor.md}
 project=$PWD
 chat=$HOME/.local/bin/mailbox-chat.py
 state="$HOME/Library/Application Support/agterm-mailbox-chat"
@@ -24,7 +26,7 @@ for name in astra neon; do
   esac
   print -r -- "$cmd" > "$run/start-$name.zsh"
   sid=$(agtermctl session new $sock --parent "$AGTERM_SESSION_ID" --no-select --cwd "$cwd" \
-    --name "autopilot-$name" --command "zsh -l '$run/start-$name.zsh'")
+    --name "$skill-$name" --command "zsh -l '$run/start-$name.zsh'")
   pane=$(agtermctl tree --json $sock | jq -r --arg s "$sid" \
     '.result.tree.workspaces[].sessions[] | select(.id == $s) | .surfaces[] | select(.id | endswith(":left")) | .paneID')
   print -r -- "$name	$sid:$pane" >> "$run/advisors.tsv"
@@ -36,7 +38,7 @@ while IFS=$'\t' read -r name addr; do
     neon) howto="Send with \`agtermctl msg send --stdin --to <address>\` and a quoted heredoc, run with BypassSandbox." ;;
   esac
   other=$(awk -F'\t' -v n="$name" '$1 != n { printf "%s: %s", $1, $2 }' "$run/advisors.tsv")
-  brief=$(<"$here/../templates/advisor.md")
+  brief=$(<"$template")
   brief=${brief//\{\{NAME\}\}/$name}
   brief=${brief//\{\{RUN\}\}/$run}
   brief=${brief//\{\{PROJECT\}\}/$project}
@@ -58,6 +60,6 @@ while IFS=$'\t' read -r name addr; do
 done < "$run/advisors.tsv"
 
 while IFS=$'\t' read -r name addr; do
-  agtermctl msg send $sock --to "$addr" "Autopilot: read $run/brief-$name.md and follow it." >/dev/null
+  agtermctl msg send $sock --to "$addr" "${(C)skill}: read $run/brief-$name.md and follow it." >/dev/null
 done < "$run/advisors.tsv"
 cat "$run/advisors.tsv"
