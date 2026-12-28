@@ -47,7 +47,7 @@ python3 ~/.claude/skills/ferry/scripts/mimi_call.py show "<path>" --tail 40
 
 ## yotei on this box
 
-The `yotei` MCP server works as on the Mac: the Mac's handler forwards each request with its own token, so nothing here needs credentials. Status, dates, project and tags change through `update_tasks`. The body of a task is the note `Tuclaw/Tasks/<title>.md`, read and edited as above, frontmatter left alone. `append_to_task` is the fallback when a full read and write is not worth it. Claude connects MCP servers once, at session start: when the link was down at that moment, `yotei` stays failed for the whole session even after the link is back. Nothing here fixes that, Pavel reconnects it with `/mcp`.
+The `yotei` MCP server works as on the Mac: the Mac's handler forwards each request with its own token, so nothing here needs credentials. Status, dates and projects change through `update_tasks`. The body of a task is the note `Tuclaw/Tasks/<title>.md`, read and edited as above, frontmatter left alone. `append_to_task` is the fallback when a full read and write is not worth it. Claude connects MCP servers once, at session start: when the link was down at that moment, `yotei` stays failed for the whole session even after the link is back. Nothing here fixes that, Pavel reconnects it with `/mcp`.
 
 ## Exit codes
 

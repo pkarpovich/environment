@@ -28,8 +28,8 @@ One request is one task, however many problems it names: "a ticket for X and Y" 
 3. `add_tasks` with one item:
    - `title`: names the problem, not the place and not the fix - `reopen fallback ignores the last-frontmost window`, not `fix library.go`; `sidebar cannot be opened after scrolling on the phone`, not `proper mobile layout`. A feature names what Pavel wants to be able to do, not the shape of the solution. Short, in English, starts with a lowercase letter like the existing titles (product names inside keep their case). It becomes the file name, so no `/` or `:`, and it must be unique.
    - `body`: see "Writing the body".
-   - `project`: always set, as `[[Name]]` - the repo or product the task is about, e.g. `[[farside]]`, `[[tuclaw]]`. It must exist in yotei: `list_projects` first, reuse the name exactly, and only for something really new `add_projects` (a `parent` makes it a sub-project). `add_tasks` rejects an unknown project.
-   - Leave `status` (backlog), `scheduled`, `deadline`, `important` and `tags` unset unless Pavel gave a day, a deadline, called it important or named a tag. Never invent tags like `feature`, `bug` or `migration`.
+   - `projects`: a list, always with at least one project - the repo or product the task is about, e.g. `["farside"]`. Several only when the task really concerns each of them, e.g. `["nikki", "homelab"]`. Every project must exist in yotei: `list_projects` first, reuse the names exactly, and only for something really new `add_projects` (a `parent` makes it a sub-project). `add_tasks` rejects an unknown project.
+   - Leave `status` (backlog), `scheduled` and `deadline` unset unless Pavel gave a day or a deadline. There are no tags and no important flag: projects are the only grouping. Never invent a project like `feature`, `bug` or `migration` to stand in for a tag.
 4. Reply with the title in one line. Don't go back to the task unless asked.
 
 ## Writing the body
@@ -63,8 +63,8 @@ In yotei-app on the phone the sidebar cannot be opened once the list scrolls. Th
 
 ## Changing a task
 
-- Status, dates, important and tags live in yotei: change them with `update_tasks`.
-- The body is just the note: edit `~/Obsidian/PK Workspace/Tuclaw/Tasks/<title>.md` directly, like any file - rewrite, fix, restructure. Leave the frontmatter (`task_id`, `number`, `project`) as it is. Obsidian git syncs the file, and yotei picks it up on its next pull.
+- Status and dates live in yotei: change them with `update_tasks`. It changes projects too: `projects` replaces the whole list, so to add one send the current ones with it, and `[]` clears them.
+- The body is just the note: edit `~/Obsidian/PK Workspace/Tuclaw/Tasks/<title>.md` directly, like any file - rewrite, fix, restructure. Leave the frontmatter (`task_id`, `number`, `projects`) as it is. Obsidian git syncs the file, and yotei picks it up on its next pull.
 - `append_to_task` is for a quick addition when you have no access to the file.
 - Never close a task to recreate it with a cleaner text: edit the note instead.
 - When a session does the work a task describes, set it to `done` in the same session, right after the work lands. A task not worth doing goes to `dropped`.
@@ -72,10 +72,10 @@ In yotei-app on the phone the sidebar cannot be opened once the list scrolls. Th
 ## Reading
 
 - Reading the backlog is not permission to work on it. On "what is on my backlog", show it and stop.
-- To list: `query_tasks`, one line per task - title, project, status, date if set.
+- To list: `query_tasks`, one line per task - title, projects, status, date if set.
 - When Pavel picks a task or asks what to take, brief it before anything else, one line each: summary in your own words (not the title restated); effort - what the fix touches and whether it is mechanical or still a design decision; blast radius - what else the change can reach; materiality - who is affected today and how badly, or plainly that nothing is visible yet.
-- `query_tasks` takes a Dataview-like `where`: `!closed AND scheduled <= today`, `project = "farside"`, `tags contains "x"`, `important`, `today±N` for relative days. Unset fields are `null`.
-- Projects form a tree (`list_projects` shows each parent). `project = "turtle-hub"` matches only that project; `project_path contains "turtle-hub"` matches it and every project below it.
+- `query_tasks` takes a Dataview-like `where`: `!closed AND scheduled <= today`, `projects contains "farside"`, `today±N` for relative days. Unset fields are `null`.
+- Projects form a tree (`list_projects` shows each parent). `projects contains "turtle-hub"` matches only tasks set to that project itself; `project_path contains "turtle-hub"` matches it and every project below it.
 - `get_tasks` returns the note body.
 - Statuses: `list_statuses` (backlog, todo, in-progress, done, dropped). A task leaves lists through a closed status; there is no delete.
 - Batch several tasks into one `add_tasks` / `update_tasks` call; each call is one git commit.
